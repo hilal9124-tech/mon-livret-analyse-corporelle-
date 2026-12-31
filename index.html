@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mon Livret</title>
+<meta name="description" content="Carnet de suivi nutrition et poids, hors connexion, données gardées sur le téléphone.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0d0f">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mon Livret">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="icon" type="image/png" href="icones/icone-192.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2)" href="icones/demarrage-375x667.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3)" href="icones/demarrage-375x812.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3)" href="icones/demarrage-390x844.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3)" href="icones/demarrage-393x852.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3)" href="icones/demarrage-402x874.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3)" href="icones/demarrage-430x932.png">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3)" href="icones/demarrage-440x956.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="read-bar" id="readBar"></div>
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <h1>🔥 Mon Livret Nutrition</h1>
+    <span class="badge">OMAD</span>
+  </div>
+  <div class="subtitle"><span data-v="entete">Mon carnet de suivi</span></div>
+</div>
+
+<div class="content">
+
+<!-- ===== JOURNAL ===== -->
+  <div class="tab-panel" id="tab-journal">
+    <div id="accueil"></div>
+
+    <div class="card" id="j-jour">
+      <div class="card-title">🍽️ Mes repas du jour</div>
+      <div class="jnav">
+        <button class="btn" id="jPrec" aria-label="Jour précédent">‹</button>
+        <input type="date" id="jDate" aria-label="Jour affiché">
+        <button class="btn" id="jSuiv" aria-label="Jour suivant">›</button>
+      </div>
+      <div id="jBilan"></div>
+      <div class="section-label">Ajouter</div>
+      <input class="champ" id="jCherche" type="search" placeholder="Chercher un aliment ou une recette" autocomplete="off">
+      <div id="jPropos"></div>
+      <div id="jSaisie"></div>
+      <div class="section-label">Ce que j'ai mangé</div>
+      <div id="jListe"></div>
+      <button class="btn large" id="jHier">📋 Copier la veille</button>
+    </div>
+
+    <div class="card" id="j-poids">
+      <div class="card-title">⚖️ Mon poids</div>
+      <form class="ligne" id="pForm">
+        <label>Poids (kg)<input class="champ" id="pVal" type="text" inputmode="decimal" autocomplete="off" required></label>
+        <label>Date<input class="champ" id="pDate" type="date" required></label>
+        <button class="btn plein" type="submit">Noter</button>
+      </form>
+      <div id="pBilan"></div>
+    </div>
+
+    <div class="card" id="j-jeune">
+      <div class="card-title">⏱️ Depuis mon dernier repas</div>
+      <div id="fBilan"></div>
+    </div>
+
+    <div class="card" id="j-eau">
+      <div class="card-title">💧 Mon eau</div>
+      <div id="eBilan"></div>
+    </div>
+
+    <div class="card" id="j-semaine">
+      <div class="card-title">📅 Mes 7 derniers jours</div>
+      <div id="sBilan"></div>
+    </div>
+  </div>
+
+
+  <!-- ===== PROFIL ===== -->
+  <div class="tab-panel" id="tab-profil">
+
+    <div class="hero">
+      <div class="hero-row">
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 120 120">
+            <defs><linearGradient id="gOr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e85d00"/><stop offset="1" stop-color="#f5a623"/></linearGradient></defs>
+            <circle class="ring-bg" cx="60" cy="60" r="52"/>
+            <circle class="ring-fg" id="heroRing" cx="60" cy="60" r="52"/>
+          </svg>
+          <div class="ring-center"><b id="heroPct">0%</b><span>du chemin</span></div>
+        </div>
+        <div>
+          <h2>Ta progression</h2>
+          <p>De <b><span data-v="depart">—</span> kg</b> à <b><span data-v="poids">—</span> kg</b>, objectif <b><span data-v="objectif">—</span> kg</b>. Tu as déjà fait environ <span data-v="pct">—</span> % du trajet.</p>
+        </div>
+      </div>
+      <div class="chips">
+        <span class="chip">⬇️ <b><span data-v="perdu">—</span> kg</b> perdus</span>
+        <span class="chip">🎯 <b>~<span data-v="reste">—</span> kg</b> restants</span>
+        <span class="chip">🔥 <b><span data-v="kcalMin">—</span>-<span data-v="kcalMax">—</span></b> kcal/j</span>
+        <span class="chip">🥩 <b>~<span data-v="prot">—</span> g</b> prot.</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 Mes stats actuelles</div>
+      <div id="perso-stats"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎯 Objectif</div>
+      <div id="perso-objectif"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📈 Évolution</div>
+      <div id="perso-evolution"></div>
+    </div>
+
+  </div>
+
+  <!-- ===== CALORIES ===== -->
+  <div class="tab-panel" id="tab-calories">
+
+    <div class="card">
+      <div class="card-title">⚡ Mon budget journalier</div>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-value"><span data-v="mb">—</span></div>
+          <div class="stat-label">Métabolisme base</div>
+          <div class="stat-note">kcal/jour</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">~<span data-v="kcal">—</span></div>
+          <div class="stat-label">Objectif perso</div>
+          <div class="stat-note"><span data-v="kcalMin">—</span>-<span data-v="kcalMax">—</span> · perte graisse</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value"><span data-v="poids">—</span></div>
+          <div class="stat-label">Poids actuel (kg)</div>
+          <div class="stat-note">départ <span data-v="depart">—</span> · objectif <span data-v="objectif">—</span></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">~<span data-v="ratio">—</span></div>
+          <div class="stat-label">Protéines g/kg</div>
+          <div class="stat-note"><span data-v="prot">—</span> g ÷ <span data-v="poids">—</span> kg</div>
+        </div>
+      </div>
+      <div class="alert alert-green" style="margin-top:12px">Rythme visé : <strong>0,3-0,5 kg/semaine</strong>, soit environ <span data-v="reste">—</span> kg restants en <span data-v="semaines">—</span> semaines. Ce sont des estimations : le poids varie de 1-2 kg d'un jour à l'autre (eau, repas, sel), donc juge sur la moyenne de la semaine.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎯 Mes macros cibles</div>
+      <div class="progress-wrap">
+        <div class="progress-header">
+          <span class="progress-label">🥩 Protéines</span>
+          <span class="progress-val">~<span data-v="prot">—</span>g/jour</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:100%;background:#00c896"></div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-header">
+          <span class="progress-label">🍚 Glucides</span>
+          <span class="progress-val">~200-230g (max 290)</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:74%;background:#e85d00"></div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-header">
+          <span class="progress-label">🧈 Lipides</span>
+          <span class="progress-val">60-70g/jour</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:65%;background:#f5a623"></div></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-header">
+          <span class="progress-label">🍬 Sucre</span>
+          <span class="progress-val">max 50g/jour</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" style="width:50%;background:#e74c3c"></div></div>
+      </div>
+    </div>
+
+
+    <div class="card">
+      <div class="card-title">📱 Mes cibles vs ce que Yazio propose</div>
+      <table class="data-table">
+        <tr><th></th><th>Yazio</th><th>Pour moi</th></tr>
+        <tr><td>Calories</td><td>2 412</td><td><strong>~<span data-v="kcal">—</span></strong></td></tr>
+        <tr><td>Protéines</td><td>118 g</td><td><strong>~<span data-v="prot">—</span> g</strong></td></tr>
+        <tr><td>Glucides</td><td>294 g</td><td><strong>~<span data-v="glu">—</span> g</strong></td></tr>
+        <tr><td>Lipides</td><td>78 g</td><td><strong>~<span data-v="lip">—</span> g</strong></td></tr>
+        <tr><td>Fibres</td><td>-</td><td><strong>25-30 g</strong></td></tr>
+      </table>
+      <div class="alert alert-orange" style="margin-top:12px">Les 2 412 kcal de Yazio incluent environ 267 kcal « brûlées » estimées par le téléphone. Je ne les compte pas : mon budget de base est d'environ 2 100 kcal au maximum. Yazio découpe aussi la journée en 4 repas, ce qui ne s'applique pas à mon OMAD : tout se joue en un seul repas.</div>
+      <div class="section-label" style="margin-top:14px">Exemple de repas unique (~1 790 kcal)</div>
+      <table class="data-table">
+        <tr><th>Aliment</th><th>kcal</th><th>Prot.</th></tr>
+        <tr><td>600 g patate douce air fryer</td><td>~600</td><td>~10 g</td></tr>
+        <tr><td>300 g poulet cuit</td><td>~495</td><td>~93 g</td></tr>
+        <tr><td>250 g fromage blanc 0 %</td><td>~120</td><td>~20 g</td></tr>
+        <tr><td>30 g beurre de cacahuète</td><td>~185</td><td>~8 g</td></tr>
+        <tr><td>Bol de flocons 75 g + lait</td><td>~390</td><td>~17 g</td></tr>
+      </table>
+      <p style="color:var(--text3);font-size:.75rem;margin-top:10px">Total : ~148 g de protéines (cible ~<span data-v="prot">—</span> g), ~210 g de glucides, ~38 g de lipides. Protéines en premier dans l'assiette. Valeurs approximatives (±15 %). Dans Yazio, je peux régler l'objectif à ~2 000 kcal et les protéines à <span data-v="prot">—</span> g.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💡 Règle des calories</div>
+      <div class="rule-item">
+        <div class="rule-num">1</div>
+        <div class="rule-text"><strong>Sous ~1800 kcal sur la durée</strong> → plus de fatigue et de risque de perdre du muscle ⚠️</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">2</div>
+        <div class="rule-text"><strong><span data-v="kcalMin">—</span>-<span data-v="kcalMax">—</span> kcal</strong> → ma zone de travail pour perdre du gras en gardant le muscle ✅</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">3</div>
+        <div class="rule-text"><strong>Au-dessus de ~2300 kcal</strong> → le déficit disparaît, la perte de gras ralentit ou s'arrête ⚠️</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== ALIMENTS ===== -->
+  <div class="tab-panel" id="tab-aliments">
+
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" type="text" placeholder="Rechercher un aliment..." id="foodSearch" aria-label="Rechercher un aliment">
+    </div>
+
+
+    <div class="card" id="sp-card">
+      <div class="card-title">🍠 Patate douce (cuite à l'air fryer)</div>
+      <p style="color:var(--text2);font-size:.82rem;line-height:1.5">Pèse ta patate <strong>après cuisson</strong> et change les grammes pour voir ce qu'elle t'apporte.</p>
+      <input id="spG" type="number" inputmode="decimal" value="600" min="0" step="10"
+        style="width:100%;background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:1.1rem;margin-top:10px" placeholder="Grammes">
+      <input id="spR" type="range" min="0" max="1500" step="10" value="600" style="width:100%;margin-top:10px;accent-color:#e85d00">
+      <div class="chips" style="margin-top:6px">
+        <span class="chip" data-sp="300" role="button" tabindex="0">300 g</span>
+        <span class="chip" data-sp="600" role="button" tabindex="0">600 g (½)</span>
+        <span class="chip" data-sp="900" role="button" tabindex="0">900 g</span>
+        <span class="chip" data-sp="1200" role="button" tabindex="0">1200 g</span>
+      </div>
+      <div class="calc-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="calc-cell"><b id="spK">0</b><span>kcal</span></div>
+        <div class="calc-cell"><b id="spC">0</b><span>glucides g</span></div>
+        <div class="calc-cell"><b id="spS">0</b><span>dont sucres g</span></div>
+        <div class="calc-cell"><b id="spF">0</b><span>fibres g</span></div>
+        <div class="calc-cell"><b id="spP">0</b><span>protéines g</span></div>
+        <div class="calc-cell"><b id="spL">0</b><span>lipides g</span></div>
+      </div>
+      <div class="bars">
+        <div class="bar-line">Calories : <span id="spTk"></span><div class="bar-track"><div class="bar-fill" id="spBk" style="background:#e85d00"></div></div></div>
+        <div class="bar-line">Glucides : <span id="spTc"></span><div class="bar-track"><div class="bar-fill" id="spBc" style="background:#f5a623"></div></div></div>
+        <div class="bar-line">Fibres : <span id="spTf"></span><div class="bar-track"><div class="bar-fill" id="spBf" style="background:#00c896"></div></div></div>
+      </div>
+      <div class="alert alert-orange" id="spAlert" style="margin-top:12px;display:none"></div>
+      <p style="color:var(--text3);font-size:.72rem;margin-top:10px">Pour 100 g cuit : ~100 kcal, 22,5 g glucides, 7,5 g sucres, 3 g fibres, 1,75 g protéines, 0,1 g lipides (±15 %). Cibles : ~2000 kcal, ~215 g glucides (max 290), 30 g fibres.</p>
+    </div>
+
+    <div class="section-label">⭐ Mes meilleurs aliments</div>
+
+    <div id="food-list">
+
+      <div class="food-card" data-food="poulet" role="button" tabindex="0">
+        <div><div class="food-name">🐔 Blanc de poulet</div><div class="food-sub">2,5 kg / 20€ · 0,80€/100g</div></div>
+        <div><div class="food-cal">165</div><div class="food-cal-label">kcal/100g</div></div>
+      </div>
+      <div class="food-details" id="food-poulet">
+        <div class="macro-row"><span>Protéines</span><span>31g cuit ✅ (~23g cru)</span></div>
+        <div class="macro-row"><span>Glucides</span><span>0g ✅</span></div>
+        <div class="macro-row"><span>Lipides</span><span>3,6g ✅</span></div>
+        <div class="macro-row"><span>Verdict</span><span>🏆 Meilleur allié</span></div>
+      </div>
+
+      <div class="food-card" data-food="steak" role="button" tabindex="0">
+        <div><div class="food-name">🥩 Steak haché</div><div class="food-sub">100 steaks 45g / 56€</div></div>
+        <div><div class="food-cal">200</div><div class="food-cal-label">kcal/100g</div></div>
+      </div>
+      <div class="food-details" id="food-steak">
+        <div class="macro-row"><span>Protéines</span><span>20g ✅</span></div>
+        <div class="macro-row"><span>Glucides</span><span>0g ✅</span></div>
+        <div class="macro-row"><span>Lipides</span><span>13g ⚠️</span></div>
+        <div class="macro-row"><span>Prix/10g prot.</span><span>0,62€</span></div>
+        <div class="macro-row"><span>Verdict</span><span>✅ Repas principal</span></div>
+      </div>
+
+      <div class="food-card" data-food="thon" role="button" tabindex="0">
+        <div><div class="food-name">🐟 Thon en boîte</div><div class="food-sub">~0,80€ la boîte 140g</div></div>
+        <div><div class="food-cal">100</div><div class="food-cal-label">kcal/100g</div></div>
+      </div>
+      <div class="food-details" id="food-thon">
+        <div class="macro-row"><span>Protéines</span><span>25g ✅</span></div>
+        <div class="macro-row"><span>Glucides</span><span>0g ✅</span></div>
+        <div class="macro-row"><span>Lipides</span><span>1g ✅</span></div>
+        <div class="macro-row"><span>Prix/10g prot.</span><span>0,23€ 🏆</span></div>
+        <div class="macro-row"><span>Verdict</span><span>🏆 Meilleur rapport qualité/prix</span></div>
+      </div>
+
+      <div class="food-card" data-food="pb" role="button" tabindex="0">
+        <div><div class="food-name">🥜 McEnnedy Crunchy 1kg</div><div class="food-sub">Lidl · ~5,89€</div></div>
+        <div><div class="food-cal">620</div><div class="food-cal-label">kcal/100g</div></div>
+      </div>
+      <div class="food-details" id="food-pb">
+        <div class="macro-row"><span>Protéines</span><span>27,8g ✅</span></div>
+        <div class="macro-row"><span>Sucre</span><span>6,1g ✅</span></div>
+        <div class="macro-row"><span>Fibres</span><span>11,8g ✅</span></div>
+        <div class="macro-row"><span>Dose idéale</span><span>1 grosse cuillère (30g)</span></div>
+        <div class="macro-row"><span>Verdict</span><span>✅ Sur le bol de flocons</span></div>
+      </div>
+
+      <div class="food-card" data-food="avoine" role="button" tabindex="0">
+        <div><div class="food-name">🥣 Flocons d'avoine</div><div class="food-sub">Mon bol plein : 217 g (pesé)</div></div>
+        <div><div class="food-cal">~810</div><div class="food-cal-label">kcal le bol</div></div>
+      </div>
+      <div class="food-details" id="food-avoine">
+        <div class="macro-row"><span>Flocons (bol plein)</span><span>~810 kcal · 30g prot. · 128g gluc.</span></div>
+        <div class="macro-row"><span>Fibres</span><span>~22g ✅</span></div>
+        <div class="macro-row"><span>+ lait demi-écrémé 200ml</span><span>+94 kcal +7g prot.</span></div>
+        <div class="macro-row"><span>+ miel 2 c. à café</span><span>+45 kcal</span></div>
+        <div class="macro-row"><span>Total bol plein</span><span>~945 kcal · ~37g prot.</span></div>
+        <div class="macro-row"><span>Bol à moitié (110 g)</span><span>~540 kcal avec lait + miel</span></div>
+      </div>
+
+      <div class="food-card" data-food="pataté" role="button" tabindex="0">
+        <div><div class="food-name">🍠 Patate douce</div><div class="food-sub">Cuite à l'air fryer · ~0,80€/kg</div></div>
+        <div><div class="food-cal">~100</div><div class="food-cal-label">kcal/100g</div></div>
+      </div>
+      <div class="food-details" id="food-pataté">
+        <div class="macro-row"><span>Glucides</span><span>20g (index bas ✅)</span></div>
+        <div class="macro-row"><span>Fibres</span><span>3g ✅</span></div>
+        <div class="macro-row"><span>Vitamine A</span><span>961% VNR 🤯</span></div>
+        <div class="macro-row"><span>vs Frites</span><span>-226 kcal/100g ✅</span></div>
+        <div class="macro-row"><span>Verdict</span><span>🏆 Meilleur glucide</span></div>
+      </div>
+
+      <div class="section-label">⚠️ Aliments à limiter</div>
+
+      <div class="food-card" data-food="tacos" role="button" tabindex="0">
+        <div><div class="food-name">🌯 O'Tacos XL</div><div class="food-sub">Cordons bleus + nuggets + poulet</div></div>
+        <div><div class="food-cal">1800</div><div class="food-cal-label">kcal total</div></div>
+      </div>
+      <div class="food-details" id="food-tacos">
+        <div class="macro-row"><span>Protéines</span><span>~65g ❌ (insuffisant)</span></div>
+        <div class="macro-row"><span>Lipides</span><span>~85g ❌ (trop)</span></div>
+        <div class="macro-row"><span>Glucides</span><span>~190g ⚠️</span></div>
+        <div class="macro-row"><span>% budget journalier</span><span>~85-90% 🚨</span></div>
+        <div class="macro-row"><span>Taille M à la place</span><span>~1130 kcal ✅</span></div>
+        <div class="macro-row"><span>Verdict</span><span>Max 1-2x/mois, taille M</span></div>
+      </div>
+
+      <div class="food-card" data-food="nuggets" role="button" tabindex="0">
+        <div><div class="food-name">🍗 Nuggets Oumaty</div><div class="food-sub">800g / 6,99€</div></div>
+        <div><div class="food-cal">195</div><div class="food-cal-label">kcal/100g</div></div>
+      </div>
+      <div class="food-details" id="food-nuggets">
+        <div class="macro-row"><span>Protéines</span><span>10g ❌ (moitié du steak)</span></div>
+        <div class="macro-row"><span>Glucides panure</span><span>14g ❌ (inutile)</span></div>
+        <div class="macro-row"><span>Pour 90g viande réelle</span><span>~173g de nuggets = 7-8 pièces</span></div>
+        <div class="macro-row"><span>Verdict</span><span>Variation 2-3x/sem max</span></div>
+      </div>
+
+      <div class="food-card" data-food="cereales" role="button" tabindex="0">
+        <div><div class="food-name">🥣 Muesli Crunchy Choco</div><div class="food-sub">Crownfield 500g · Note 38/100</div></div>
+        <div><div class="food-cal">471</div><div class="food-cal-label">kcal/100g</div></div>
+      </div>
+      <div class="food-details" id="food-cereales">
+        <div class="macro-row"><span>Sucre</span><span>22,6g/100g 🚨</span></div>
+        <div class="macro-row"><span>Paquet entier 500g</span><span>2355 kcal 🚨</span></div>
+        <div class="macro-row"><span>Sucre paquet entier</span><span>113g = 28 morceaux sucre</span></div>
+        <div class="macro-row"><span>Portion raisonnable</span><span>40-50g max</span></div>
+        <div class="macro-row"><span>Verdict</span><span>❌ Éviter en grande quantité</span></div>
+      </div>
+
+      <div class="food-card" data-food="cereales2" role="button" tabindex="0">
+        <div><div class="food-name">🥣 Céréales choco noisette</div><div class="food-sub">Mon bol plein : 300 g (pesé)</div></div>
+        <div><div class="food-cal">~1380</div><div class="food-cal-label">kcal le bol</div></div>
+      </div>
+      <div class="food-details" id="food-cereales2">
+        <div class="macro-row"><span>Céréales (bol plein)</span><span>~1380 kcal · 23g prot. · 189g gluc.</span></div>
+        <div class="macro-row"><span>Sucres</span><span>~39g</span></div>
+        <div class="macro-row"><span>Lipides</span><span>~54g ⚠️</span></div>
+        <div class="macro-row"><span>+ lait demi-écrémé 200ml</span><span>+94 kcal</span></div>
+        <div class="macro-row"><span>Total bol plein</span><span>~1470 kcal</span></div>
+        <div class="macro-row"><span>Verdict</span><span>⚠️ ~570 kcal de plus que le bol de flocons</span></div>
+      </div>
+
+      <div class="food-card" data-food="kitkat" role="button" tabindex="0">
+        <div><div class="food-name">🍫 KitKat 41,5g</div><div class="food-sub">Nutri-Score E</div></div>
+        <div><div class="food-cal">215</div><div class="food-cal-label">kcal total</div></div>
+      </div>
+      <div class="food-details" id="food-kitkat">
+        <div class="macro-row"><span>Sucre</span><span>19,5g = 40% max journalier</span></div>
+        <div class="macro-row"><span>Protéines</span><span>2,6g (quasi rien)</span></div>
+        <div class="macro-row"><span>Verdict</span><span>Occasionnel après repas ✅</span></div>
+      </div>
+
+      <div class="food-card" data-food="wedges" role="button" tabindex="0">
+        <div><div class="food-name">🥔 Wedges Picard classiques</div><div class="food-sub">Surgelées, préfrites · Nutri-Score B</div></div>
+        <div><div class="food-cal">~354</div><div class="food-cal-label">kcal / 300 g surgelé</div></div>
+      </div>
+      <div class="food-details" id="food-wedges">
+        <div class="macro-row"><span>Sel</span><span>0,47 g / 100 g de surgelé</span></div>
+        <div class="macro-row"><span>Fibres</span><span>2,5 g / 100 g</span></div>
+        <div class="macro-row"><span>Source</span><span>Étiquette (vue sur une vidéo TikTok)</span></div>
+        <div class="macro-row"><span>Verdict</span><span>✅ Correct, mais pèse-les surgelées</span></div>
+      </div>
+
+    </div>
+  
+    <div class="card">
+      <div class="card-title">🗂️ Ma base d'aliments</div>
+      <div id="base"></div>
+    </div>
+
+  </div>
+
+  <!-- ===== OMAD ===== -->
+  <div class="tab-panel" id="tab-omad">
+
+    <div class="card">
+      <div class="card-title">⏰ Mon protocole OMAD</div>
+      <div class="alert alert-green">
+        OMAD = One Meal A Day. Tu manges une seule fois par jour. Insuline basse pendant ~20-22h = brûlage de graisse optimal.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">✅ Bienfaits de l'insuline basse</div>
+      <div class="rule-item">
+        <div class="rule-num">🔥</div>
+        <div class="rule-text"><strong>Brûlage de graisse</strong> — ton corps puise dans tes réserves abdominales</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">🧠</div>
+        <div class="rule-text"><strong>Clarté mentale</strong> — le cerveau fonctionne aux corps cétoniques</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">🧹</div>
+        <div class="rule-text"><strong>Autophagie</strong> — nettoyage naturel des cellules abîmées</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">📉</div>
+        <div class="rule-text"><strong>Sensibilité à l'insuline</strong> — moins de risque diabète type 2</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚠️ Risques à gérer</div>
+      <div class="rule-item">
+        <div class="rule-num">💪</div>
+        <div class="rule-text"><strong>Perte musculaire</strong> — après 16-18h sans manger → vise ~<span data-v="prot">—</span>g protéines/jour</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">💨</div>
+        <div class="rule-text"><strong>Gaz massifs</strong> — 2000 kcal d'un coup = fermentation explosive → manger lentement, charbon végétal</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">😤</div>
+        <div class="rule-text"><strong>Fringales</strong> — après 20h de jeûne tu peux faire de mauvais choix → prépare ton repas à l'avance</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🍽️ Comment manger mon repas — Ordre exact</div>
+      <div class="timeline-item">
+        <div class="timeline-dot">💧</div>
+        <div class="timeline-content"><strong>10-15 min avant</strong>Grand verre d'eau</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">🥩</div>
+        <div class="timeline-content"><strong>1er — Protéines</strong>Steak, poulet, thon en premier</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">🥗</div>
+        <div class="timeline-content"><strong>2ème — Légumes si possible</strong>Fibres qui ralentissent absorption</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">🍚</div>
+        <div class="timeline-content"><strong>3ème — Glucides/féculents</strong>Riz, patate douce, pâtes</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">⏸️</div>
+        <div class="timeline-content"><strong>Pause 5-10 min</strong>Le cerveau reçoit le signal satiété</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">🥣</div>
+        <div class="timeline-content"><strong>Bol de flocons</strong>En dessert, pas en entrée</div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot">🍦</div>
+        <div class="timeline-content"><strong>Dessert sucré si envie</strong>Toujours en dernier — jamais à jeun</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🏋️ OMAD + Sport</div>
+      <div class="alert alert-orange">
+        Meilleure stratégie : faire le sport PUIS manger ton OMAD dans l'heure qui suit. Ton corps absorbe mieux les protéines juste après l'effort.
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">1</div>
+        <div class="rule-text"><strong>Échauffement</strong> 5 min</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">2</div>
+        <div class="rule-text"><strong>Poids de corps d'abord</strong> 25-30 min — pompes, squats, gainage</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">3</div>
+        <div class="rule-text"><strong>Course ensuite</strong> 15-20 min — puise dans la graisse</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">4</div>
+        <div class="rule-text"><strong>OMAD dans l'heure</strong> — fenêtre anabolique optimale</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💊 Anti-gaz</div>
+      <div class="rule-item">
+        <div class="rule-num">🖤</div>
+        <div class="rule-text"><strong>Charbon végétal activé</strong> — 5-8€ en pharmacie, prendre 1h avant le repas. Le plus efficace.</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">🌿</div>
+        <div class="rule-text"><strong>Infusion fenouil/menthe</strong> — après le repas</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">🚶</div>
+        <div class="rule-text"><strong>Marcher juste après manger</strong> — tu le fais déjà ✅ Continue !</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">💧</div>
+        <div class="rule-text"><strong>Boire avant pas pendant</strong> — ne pas diluer les sucs gastriques</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== RECETTES ===== -->
+  <div class="tab-panel" id="tab-recettes">
+
+    <div class="card">
+      <div class="card-title">🥣 Mon bol de flocons optimal</div>
+      <div class="alert alert-green">Total : ~500 kcal · 34g protéines (sans l’option) · Après le plat principal</div>
+      <div class="recipe-step"><span class="step-icon">1️⃣</span><span>75g de flocons d'avoine dans le bol</span></div>
+      <div class="recipe-step"><span class="step-icon">2️⃣</span><span>210ml de lait demi-écrémé</span></div>
+      <div class="recipe-step"><span class="step-icon">3️⃣</span><span>200g de fromage blanc 0% pour +16g protéines</span></div>
+      <div class="recipe-step"><span class="step-icon">4️⃣</span><span>1 petite cuillère de miel PAR DESSUS (pas au fond)</span></div>
+      <div class="recipe-step"><span class="step-icon">5️⃣</span><span>Option : 1 grosse cuillère beurre cacahouète McEnnedy</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🍫 Mug Cake (version originale)</div>
+      <div class="alert alert-red">⚠️ 502 kcal · ~28g sucre · Occasionnel seulement</div>
+      <div class="recipe-step"><span class="step-icon">🍫</span><span>2 grosses cuillères Nutella (~50g)</span></div>
+      <div class="recipe-step"><span class="step-icon">🥚</span><span>2 œufs entiers</span></div>
+      <div class="recipe-step"><span class="step-icon">🌾</span><span>2 cuillères à soupe de farine (~20g)</span></div>
+      <div class="recipe-step"><span class="step-icon">🔬</span><span>½ cuillère à café de levure chimique</span></div>
+      <div class="recipe-step"><span class="step-icon">⏱️</span><span>30 secondes au micro-ondes</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🍫 Mug Cake (version améliorée)</div>
+      <div class="alert alert-green">✅ ~615 kcal · 33g protéines · ~4g sucre seulement</div>
+      <div class="recipe-step"><span class="step-icon">🥜</span><span>2 grosses cuillères beurre cacahouète à la place du Nutella</span></div>
+      <div class="recipe-step"><span class="step-icon">🥚</span><span>2 œufs entiers</span></div>
+      <div class="recipe-step"><span class="step-icon">🌾</span><span>2 cuillères à soupe de farine</span></div>
+      <div class="recipe-step"><span class="step-icon">🍫</span><span>1 cuillère de cacao pur pour le goût chocolaté</span></div>
+      <div class="recipe-step"><span class="step-icon">⏱️</span><span>30 secondes au micro-ondes</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎯 OMAD idéal — Le combo parfait</div>
+      <div class="alert alert-green">~<span data-v="prot">—</span>g protéines · Glucides lents · Moins de gaz</div>
+      <div class="recipe-step"><span class="step-icon">🥩</span><span><strong>Steak ou blanc de poulet</strong> — protéines principales</span></div>
+      <div class="recipe-step"><span class="step-icon">🍠</span><span><strong>Patate douce</strong> — glucides lents, zéro pic insuline</span></div>
+      <div class="recipe-step"><span class="step-icon">🥦</span><span><strong>Épinards ou brocolis sautés</strong> — fibres + vitamines</span></div>
+      <div class="recipe-step"><span class="step-icon">🫒</span><span><strong>Filet d'huile d'olive</strong> — graisses saines</span></div>
+      <div class="recipe-step"><span class="step-icon">⏸️</span><span>Pause 5-10 min</span></div>
+      <div class="recipe-step"><span class="step-icon">🥣</span><span><strong>Bol flocons</strong> — en dessert</span></div>
+    </div>
+
+  
+    <div class="card">
+      <div class="card-title">📒 Mes fiches recettes</div>
+      <p class="petit">Change le nombre de parts : tout se recalcule. Totaux estimés à ±15 %.</p>
+      <div id="fiches"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧪 Créer une recette</div>
+      <div id="createur"></div>
+    </div>
+
+  </div>
+
+  <!-- ===== CORPS ===== -->
+  <div class="tab-panel" id="tab-corps">
+
+    <div class="card">
+      <div class="card-title">💡 Comprendre mon corps</div>
+
+      <div class="section-label">🩸 Insuline</div>
+      <div class="alert alert-orange">
+        L'insuline est une hormone produite par le pancréas. Elle agit comme une clé qui ouvre les cellules pour laisser entrer le sucre. Insuline haute = stockage graisse. Insuline basse = brûlage graisse.
+      </div>
+
+      <div class="section-label">🌾 Gluten</div>
+      <div class="alert alert-orange">
+        Protéine naturelle dans le blé, seigle, orge. Présent dans le pain, pâtes, biscuits. Peut provoquer des gaz et ballonnements si sensibilité. Test : supprime le pain 1 semaine.
+      </div>
+
+      <div class="section-label">🔥 Métabolisme de base</div>
+      <div class="alert alert-green">
+        <span data-v="mb">—</span> kcal/jour = calories brûlées juste pour survivre (cœur, cerveau, organes). Ton métabolisme est élevé grâce à ta masse musculaire.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💪 Pourquoi mes veines ressortent</div>
+      <div class="rule-item">
+        <div class="rule-num">✅</div>
+        <div class="rule-text"><strong>Sur les bras/mains</strong> — signe de masse musculaire développée, peu de graisse sous-cutanée. Normal et positif.</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">💧</div>
+        <div class="rule-text"><strong>Partout sans effort</strong> — signe de déshydratation. Bois plus d'eau.</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">⚠️</div>
+        <div class="rule-text"><strong>Sur les jambes après 8h assis</strong> — surveiller, se lever toutes les heures.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💨 Pourquoi j'ai des gaz</div>
+      <div class="rule-item">
+        <div class="rule-num">1</div>
+        <div class="rule-text"><strong>Repas unique massif</strong> — fermentation explosive dans le gros intestin</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">2</div>
+        <div class="rule-text"><strong>Trop de sucre/glucides</strong> — céréales, pain, sauces fermentent</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">3</div>
+        <div class="rule-text"><strong>Position assise 8h</strong> — les gaz ne circulent pas. La marche fait tout sortir dès que tu bouges !</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">4</div>
+        <div class="rule-text"><strong>Pas assez d'eau</strong> — digestion ralentie = plus de fermentation</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧠 Mon cerveau en OMAD</div>
+      <table class="data-table">
+        <tr><th>Moment</th><th>État</th></tr>
+        <tr><td>Matin</td><td><span class="badge-good">Clair ✅</span></td></tr>
+        <tr><td>Milieu journée</td><td><span class="badge-good">Corps cétoniques ✅</span></td></tr>
+        <tr><td>Fin jeûne</td><td><span class="badge-warn">Fatigue ⚠️</span></td></tr>
+        <tr><td>Après repas</td><td><span class="badge-bad">Somnolence ❌</span></td></tr>
+      </table>
+      <div class="alert alert-orange" style="margin-top:10px">
+        Fais tes tâches importantes le matin. Évite les grandes décisions en fin de jeûne — c'est souvent là que tu commandes un tacos XL 😄
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💧 Hydratation</div>
+      <div class="alert alert-green">Objectif : 2,5L/jour minimum. 7-10 fois aux toilettes = NORMAL avec 2-2,5L.</div>
+      <table class="data-table">
+        <tr><th>Couleur urine</th><th>Signification</th></tr>
+        <tr><td>Transparente</td><td>Trop d'eau</td></tr>
+        <tr><td>Jaune pâle</td><td><span class="badge-good">Parfait ✅</span></td></tr>
+        <tr><td>Jaune moyen</td><td><span class="badge-good">Correct ✅</span></td></tr>
+        <tr><td>Jaune foncé</td><td><span class="badge-warn">Bois plus ⚠️</span></td></tr>
+        <tr><td>Orangé</td><td><span class="badge-bad">Déshydraté 🚨</span></td></tr>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- ===== REGLES ===== -->
+  <div class="tab-panel" id="tab-regles">
+
+    <div class="card">
+      <div class="card-title">📋 Mes règles d'or</div>
+      <div class="rule-item">
+        <div class="rule-num">1</div>
+        <div class="rule-text"><strong>Protéines en premier</strong> dans l'assiette — toujours</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">2</div>
+        <div class="rule-text"><strong>Sucré toujours en dernier</strong> — jamais à jeun</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">3</div>
+        <div class="rule-text"><strong>Eau 10-15 min avant</strong> de manger — pas pendant</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">4</div>
+        <div class="rule-text"><strong>Manger en 25-30 min minimum</strong> — ne pas se jeter dessus</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">5</div>
+        <div class="rule-text"><strong>Marcher juste après le repas</strong> — réduit le pic insuline de 30%</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">6</div>
+        <div class="rule-text"><strong>Pause 5-10 min</strong> entre le plat et le bol/dessert</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">7</div>
+        <div class="rule-text"><strong>Charbon végétal</strong> 1h avant si gaz prévus</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">8</div>
+        <div class="rule-text"><strong>Se lever toutes les heures</strong> au bureau — 2 min suffit</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🛒 Mes achats prioritaires</div>
+      <table class="data-table">
+        <tr><th>Aliment</th><th>Où</th><th>Prix</th></tr>
+        <tr><td>Blanc poulet 2,5kg</td><td>Lidl</td><td>20€</td></tr>
+        <tr><td>McEnnedy 1kg</td><td>Lidl</td><td>~5,89€</td></tr>
+        <tr><td>Steak haché x100</td><td>—</td><td>56€</td></tr>
+        <tr><td>Thon boîte</td><td>Partout</td><td>~0,80€</td></tr>
+        <tr><td>Charbon végétal</td><td>Pharmacie</td><td>~6€</td></tr>
+        <tr><td>Fromage blanc 0%</td><td>Partout</td><td>~1,50€/500g</td></tr>
+        <tr><td>Patate douce</td><td>Partout</td><td>~0,80€/kg</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚖️ Comparatif sucré</div>
+      <table class="data-table">
+        <tr><th>Produit</th><th>Sucre/100g</th><th>Verdict</th></tr>
+        <tr><td>Beurre cacahouète</td><td>6-9g</td><td><span class="badge-good">Meilleur</span></td></tr>
+        <tr><td>Biscoff</td><td>35g</td><td><span class="badge-warn">Moyen</span></td></tr>
+        <tr><td>Nutella</td><td>56g</td><td><span class="badge-bad">Éviter</span></td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📏 Mes équivalences cuillères</div>
+      <table class="data-table">
+        <tr><th>Produit</th><th>Grande cuillère</th><th>Petite cuillère</th></tr>
+        <tr><td>Miel</td><td>~25g · 75 kcal</td><td>~8g · 25 kcal</td></tr>
+        <tr><td>Beurre cacahouète</td><td>~30g · 180 kcal</td><td>~10g · 60 kcal</td></tr>
+      </table>
+      <div class="alert alert-orange" style="margin-top:10px">
+        Miel : 1 petite cuillère max dans le bol<br>
+        Beurre cacahouète : 1 grosse cuillère max par jour
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚖️ Ma règle des 80/20</div>
+      <div class="alert alert-green">
+        80% du temps tu manges bien → 20% tu te fais plaisir sans culpabiliser. C'est la régularité qui fait les résultats, pas la perfection.
+      </div>
+
+      <div class="section-label">📅 Mon tracker hebdomadaire</div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:12px" id="tracker">
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <button id="trackerReset" style="flex:1;background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-family:inherit;font-size:0.72rem;padding:8px;border-radius:10px;cursor:pointer">🔄 Reset semaine</button>
+      </div>
+      <div style="font-size:0.72rem;color:var(--text3);text-align:center" id="tracker-msg">Appuie sur un jour pour le marquer</div>
+
+      <div class="section-label" style="margin-top:14px">📊 Tes 80% — À tenir</div>
+      <div class="rule-item">
+        <div class="rule-num">✅</div>
+        <div class="rule-text"><strong>Protéines ~<span data-v="prot">—</span>g</strong> par jour</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">✅</div>
+        <div class="rule-text"><strong>Calories <span data-v="kcalMin">—</span>-<span data-v="kcalMax">—</span> kcal</strong> respectées</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">✅</div>
+        <div class="rule-text"><strong>Eau 2,5L</strong> dans la journée</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">✅</div>
+        <div class="rule-text"><strong>Marche après repas</strong> — 10 min minimum</div>
+      </div>
+
+      <div class="section-label">🎉 Tes 20% — Autorisé</div>
+      <div class="rule-item">
+        <div class="rule-num">🌯</div>
+        <div class="rule-text"><strong>Tacos XL</strong> — 1-2x/mois max</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">🍫</div>
+        <div class="rule-text"><strong>KitKat, mug cake</strong> — occasionnel après repas</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">🍪</div>
+        <div class="rule-text"><strong>Kokotrede, gâteaux</strong> — en quantité raisonnable</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">😴 Sommeil — Priorité absolue</div>
+      <div class="alert alert-red">
+        <span data-v="sommeil">Il faut en général 7 à 9 h de sommeil par nuit à l'âge adulte.</span> Le manque de sommeil = cortisol élevé = stockage graisse abdominale = muscles qui se dégradent.
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">🎯</div>
+        <div class="rule-text"><strong>Objectif : 7h30 minimum</strong> — c'est le changement qui aurait le plus d'impact sur tes résultats</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== 80/20 ===== -->
+  <div class="tab-panel" id="tab-8020">
+
+    <div class="card">
+      <div class="card-title">⚖️ Ma règle des 80/20</div>
+      <div class="alert alert-green">
+        Un régime parfait abandonné après 3 semaines vaut moins qu'un régime imparfait tenu 6 mois. Tu es passé de <span data-v="depart">—</span> kg à <span data-v="poids">—</span> kg — c'est la preuve que ça marche.
+      </div>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-value">80%</div>
+          <div class="stat-label">Je mange bien</div>
+          <div class="stat-note">~24 jours/mois</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value">20%</div>
+          <div class="stat-label">Je me fais plaisir</div>
+          <div class="stat-note">~6 jours/mois</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">✅ Mes 80% — Ce que je tiens</div>
+      <div class="rule-item">
+        <div class="rule-num">💪</div>
+        <div class="rule-text"><strong>Protéines ~<span data-v="prot">—</span>g/jour</strong> — steak, poulet, thon, fromage blanc</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">🔥</div>
+        <div class="rule-text"><strong>Calories <span data-v="kcalMin">—</span>-<span data-v="kcalMax">—</span> kcal</strong> — tracker Yazio chaque jour</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">⏰</div>
+        <div class="rule-text"><strong>OMAD respecté</strong> — un repas bien construit par jour</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">💧</div>
+        <div class="rule-text"><strong>2,5L d'eau/jour</strong> — bouteille sur le bureau</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">🚶</div>
+        <div class="rule-text"><strong>Marche après repas</strong> — 30-40 min le midi</div>
+      </div>
+      <div class="rule-item">
+        <div class="rule-num">📋</div>
+        <div class="rule-text"><strong>Ordre des aliments</strong> — protéines d'abord, sucré en dernier</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🎉 Mes 20% — Mes plaisirs autorisés</div>
+      <table class="data-table">
+        <tr><th>Plaisir</th><th>Fréquence max</th><th>Calories</th></tr>
+        <tr><td>🌯 Tacos M</td><td>1-2x/mois</td><td>~1130 kcal</td></tr>
+        <tr><td>🍫 KitKat</td><td>Occasionnel</td><td>215 kcal</td></tr>
+        <tr><td>🍦 Glace</td><td>1x/semaine max</td><td>variable</td></tr>
+        <tr><td>🍪 Kokotrede</td><td>2-3 pièces max</td><td>~230 kcal</td></tr>
+        <tr><td>🥣 Mug cake Nutella</td><td>1x/semaine max</td><td>502 kcal</td></tr>
+        <tr><td>🍔 Cheeseburger</td><td>1x/semaine max</td><td>~500 kcal</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📏 Comment mesurer mon 80/20</div>
+      <div class="section-label">Sur la semaine</div>
+      <div class="rule-item">
+        <div class="rule-num">7</div>
+        <div class="rule-text"><strong>Jours dans la semaine</strong> — 80% = 5-6 jours bons, 1-2 jours plaisir</div>
+      </div>
+      <div class="section-label">Sur le mois</div>
+      <div class="rule-item">
+        <div class="rule-num">30</div>
+        <div class="rule-text"><strong>Jours dans le mois</strong> — 80% = 24 jours bons, 6 jours plaisir</div>
+      </div>
+      <div class="section-label">Sur la journée</div>
+      <div class="rule-item">
+        <div class="rule-num">📊</div>
+        <div class="rule-text"><strong>Dans une même journée</strong> — si tu manges un tacos, le reste de la semaine doit être irréprochable</div>
+      </div>
+      <div class="alert alert-orange" style="margin-top:10px">
+        Le 20% fonctionne SEULEMENT si les 80% sont vraiment solides. Si tu glisses à 70/30 ou 60/40 sans t'en rendre compte, les résultats stagnent.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🔥 Mon compteur de progression</div>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-value"><span data-v="depart">—</span></div>
+          <div class="stat-label">Poids départ (kg)</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value"><span data-v="poids">—</span></div>
+          <div class="stat-label">Poids actuel (kg)</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" style="color:var(--green)">-<span data-v="perdu">—</span></div>
+          <div class="stat-label">Kilos perdus 🔥</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value"><span data-v="objectif">—</span></div>
+          <div class="stat-label">Objectif final (kg)</div>
+          <div class="stat-note">~<span data-v="reste">—</span> kg restants</div>
+        </div>
+      </div>
+      <div class="alert alert-green" style="margin-top:12px">
+        À 0,3-0,5 kg/semaine avec le 80/20 → objectif atteint en <strong><span data-v="semaines">—</span> semaines</strong> environ. Tu es sur la bonne voie. 🎯
+      </div>
+    </div>
+
+  </div>
+
+  <div class="tab-panel" id="tab-desserts">
+
+    <div class="card">
+      <div class="card-title">🍰 Mes desserts</div>
+      <p style="color:var(--text2);font-size:14px;line-height:1.6">Deux recettes maison à faible coût. Change le nombre de parts pour voir les valeurs qui correspondent à ce que tu manges. Valeurs estimées à ±15 %.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🍫 Gâteau au chocolat (moule 20 × 10 cm)</div>
+      <div class="alert alert-orange">Environ 210 kcal par part (8 parts) · ~0,50 € la part · plaisir 80/20</div>
+      <div class="section-label" style="margin-top:12px">Ingrédients</div>
+      <div class="recipe-step"><span class="step-icon">🍫</span><span>200 g de chocolat noir (hypothèse : ~70 % de cacao)</span></div>
+      <div class="recipe-step"><span class="step-icon">🍎</span><span>200 g de compote de pommes sans sucres ajoutés</span></div>
+      <div class="recipe-step"><span class="step-icon">🥚</span><span>3 œufs</span></div>
+      <div class="recipe-step"><span class="step-icon">🌽</span><span>60 g de Maïzena</span></div>
+      <div class="recipe-step"><span class="step-icon">🧂</span><span>Une pincée de fleur de sel</span></div>
+      <div class="section-label" style="margin-top:12px">Préparation</div>
+      <div class="recipe-step"><span class="step-icon">1️⃣</span><span>Faire fondre le chocolat au bain-marie</span></div>
+      <div class="recipe-step"><span class="step-icon">2️⃣</span><span>Ajouter la compote et mélanger</span></div>
+      <div class="recipe-step"><span class="step-icon">3️⃣</span><span>Incorporer les œufs, puis la Maïzena, en mélangeant bien à chaque étape</span></div>
+      <div class="recipe-step"><span class="step-icon">4️⃣</span><span>Verser dans un moule rectangulaire de 20 × 10 cm allant au four, chemisé de papier cuisson</span></div>
+      <p style="color:var(--text3);font-size:.72rem;margin-top:6px">La suite de la recette (cuisson) n'était pas visible sur ma photo : à compléter.</p>
+      <div class="section-label" style="margin-top:12px">Le gâteau entier</div>
+      <table class="data-table">
+        <tr><td>Calories</td><td>~1 675 kcal</td></tr>
+        <tr><td>Protéines</td><td>~36 g</td></tr>
+        <tr><td>Glucides</td><td>~143 g (dont ~68 g de sucres)</td></tr>
+        <tr><td>Lipides</td><td>~99 g</td></tr>
+        <tr><td>Fibres</td><td>~24 g</td></tr>
+        <tr><td>Prix estimé</td><td>~4 à 4,50 €</td></tr>
+      </table>
+      <div class="section-label" style="margin-top:12px">Ma part</div>
+      <div class="fc" id="dc-gateau">
+        <div class="fc-top"><span>Découpé en (parts) :</span><input type="number" inputmode="decimal" min="1" step="1" value="8" data-n></div>
+        <div class="fc-top" style="margin-top:8px"><span>Parts mangées :</span><input type="number" inputmode="decimal" min="0" step="0.5" value="1" data-e></div>
+        <div class="fc-grid"><div><b data-k>0</b><span>kcal</span></div><div><b data-p>0</b><span>prot. g</span></div><div><b data-c>0</b><span>gluc. g</span></div><div><b data-l>0</b><span>lip. g</span></div></div>
+        <div class="fc-note"><span data-x></span></div>
+      </div>
+      <div class="alert alert-orange" style="margin-top:8px">Peu de protéines (≈ 4,5 g pour 210 kcal) et la moitié des calories viennent des lipides : un dessert plaisir, pas un aliment qui cale.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🍏 Tarte aux pommes à la feuille de brick</div>
+      <div class="alert alert-green">~315 kcal la tarte entière · 11 g de protéines · 7 g de fibres · ~1,30 €</div>
+      <div class="section-label" style="margin-top:12px">Ingrédients</div>
+      <div class="recipe-step"><span class="step-icon">🥚</span><span>1 œuf</span></div>
+      <div class="recipe-step"><span class="step-icon">🥛</span><span>2 cuillères à soupe de lait</span></div>
+      <div class="recipe-step"><span class="step-icon">🌿</span><span>Une pincée de cannelle</span></div>
+      <div class="recipe-step"><span class="step-icon">🍏</span><span>2 pommes vertes</span></div>
+      <div class="recipe-step"><span class="step-icon">📄</span><span>1 feuille de brick</span></div>
+      <p style="color:var(--text3);font-size:.72rem;margin-top:6px">Valeurs calculées sans beurre ni huile sur la feuille de brick. Compte environ 40 kcal de plus par cuillère à café de matière grasse.</p>
+      <div class="section-label" style="margin-top:12px">La tarte entière</div>
+      <table class="data-table">
+        <tr><td>Calories</td><td>~315 kcal</td></tr>
+        <tr><td>Protéines</td><td>~11 g</td></tr>
+        <tr><td>Glucides</td><td>~56 g (dont ~33 g de sucres naturels)</td></tr>
+        <tr><td>Lipides</td><td>~6 g</td></tr>
+        <tr><td>Fibres</td><td>~7 g</td></tr>
+        <tr><td>Prix estimé</td><td>~1,30 €</td></tr>
+      </table>
+      <div class="section-label" style="margin-top:12px">Ma portion</div>
+      <div class="fc" id="dc-tarte">
+        <div class="fc-top"><span>Découpée en (parts) :</span><input type="number" inputmode="decimal" min="1" step="1" value="1" data-n></div>
+        <div class="fc-top" style="margin-top:8px"><span>Parts mangées :</span><input type="number" inputmode="decimal" min="0" step="0.5" value="1" data-e></div>
+        <div class="fc-grid"><div><b data-k>0</b><span>kcal</span></div><div><b data-p>0</b><span>prot. g</span></div><div><b data-c>0</b><span>gluc. g</span></div><div><b data-l>0</b><span>lip. g</span></div></div>
+        <div class="fc-note"><span data-x></span></div>
+      </div>
+      <div class="alert alert-green" style="margin-top:8px">Pour monter les protéines : 100 g de fromage blanc 0 % ou de skyr à côté (+~50 kcal, +8 g de protéines).</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚖️ Comparaison avec mes autres plaisirs</div>
+      <table class="data-table">
+        <tr><th>Portion</th><th>kcal</th><th>Prot.</th><th>Sucres</th></tr>
+        <tr><td>Gâteau choco (1 part sur 8)</td><td>~210</td><td>4,5 g</td><td>~8,5 g</td></tr>
+        <tr><td>Tarte aux pommes (entière)</td><td>~315</td><td>11 g</td><td>~33 g</td></tr>
+        <tr><td>KitKat 41,5 g</td><td>215</td><td>2,6 g</td><td>19,5 g</td></tr>
+        <tr><td>3 Ferrero Rocher</td><td>~220</td><td>~3 g</td><td>~13 g</td></tr>
+        <tr><td>Mug cake Nutella</td><td>502</td><td>-</td><td>55 g</td></tr>
+      </table>
+      <p style="color:var(--text3);font-size:.75rem;margin-top:10px">Les sucres de la tarte viennent des pommes (avec leurs fibres), contrairement au KitKat ou au mug cake où ils sont ajoutés.</p>
+    </div>
+
+  </div>
+
+<!-- ===== RÉGLAGES ===== -->
+  <div class="tab-panel" id="tab-reglages">
+    <div class="card">
+      <div class="card-title">💾 Sauvegarde</div>
+      <p class="petit">Tes données sont uniquement dans ce téléphone. L'iPhone peut les effacer si tu n'ouvres pas l'app pendant longtemps ou si tu vides les données de Safari. Fais une sauvegarde par mois.</p>
+      <p class="petit" id="svDate"></p>
+      <button class="btn plein large" id="svExport">⬇️ Exporter mes données</button>
+      <button class="btn large" id="svImport">⬆️ Importer un fichier</button>
+      <input type="file" id="svFichier" accept=".json,application/json" hidden>
+    </div>
+    <div class="card">
+      <div class="card-title">👤 Mon profil</div>
+      <form id="rProfil"></form>
+    </div>
+    <div class="card">
+      <div class="card-title">🎯 Mes cibles par jour</div>
+      <form id="rCibles"></form>
+    </div>
+    <div class="card">
+      <div class="card-title">ℹ️ L'application</div>
+      <p class="petit" id="rVersion"></p>
+      <p class="petit">Aucun compte, aucun serveur, aucun suivi. Ce n'est pas un outil médical : pour une question de santé, parles-en à un médecin.</p>
+      <button class="btn large" id="rMaj">🔄 Chercher une mise à jour</button>
+      <button class="btn large danger" id="rEfface">Effacer toutes mes données</button>
+    </div>
+  </div>
+  <div class="tab-panel" id="tab-macros">
+
+    <div class="card">
+      <div class="card-title">🍩 Répartition type d'une journée</div>
+      <div class="donut-row">
+        <svg class="donut" viewBox="0 0 120 120" id="donut">
+          <circle cx="60" cy="60" r="44" stroke="#262630"/>
+          <circle cx="60" cy="60" r="44" stroke="#00c896" id="dP" stroke-dasharray="0 276.5" stroke-dashoffset="0"/>
+          <circle cx="60" cy="60" r="44" stroke="#f5a623" id="dG" stroke-dasharray="0 276.5"/>
+          <circle cx="60" cy="60" r="44" stroke="#e85d00" id="dL" stroke-dasharray="0 276.5"/>
+        </svg>
+        <div class="legend">
+          <div><i style="background:#00c896"></i>Protéines <span data-v="prot">—</span> g · <span data-v="kcalP">—</span> kcal</div>
+          <div><i style="background:#f5a623"></i>Glucides <span data-v="glu">—</span> g · <span data-v="kcalG">—</span> kcal</div>
+          <div><i style="background:#e85d00"></i>Lipides <span data-v="lip">—</span> g · <span data-v="kcalL">—</span> kcal</div>
+        </div>
+      </div>
+      <p style="color:var(--text3);font-size:.75rem;margin-top:10px">Exemple à ~<span data-v="kcalMacros">—</span> kcal. Il n'existe pas de répartition idéale unique : tant que les protéines sont suffisantes, glucides et lipides s'ajustent selon ce que tu aimes manger et ce qui te réussit.</p>
+    </div>
+
+    <div class="card calc">
+      <div class="card-title">🧮 Calculateur : que contient mon assiette ?</div>
+      <select id="cFood"></select>
+      <input id="cQty" type="number" inputmode="decimal" value="150" min="0" placeholder="Quantité en grammes">
+      <div class="calc-grid">
+        <div class="calc-cell"><b id="oK">0</b><span>kcal</span></div>
+        <div class="calc-cell"><b id="oP">0</b><span>prot. g</span></div>
+        <div class="calc-cell"><b id="oG">0</b><span>gluc. g</span></div>
+        <div class="calc-cell"><b id="oL">0</b><span>lip. g</span></div>
+      </div>
+      <div class="bars">
+        <div class="bar-line">Protéines : <span id="tP"></span><div class="bar-track"><div class="bar-fill" id="bP" style="background:#00c896"></div></div></div>
+        <div class="bar-line">Glucides : <span id="tG"></span><div class="bar-track"><div class="bar-fill" id="bG" style="background:#f5a623"></div></div></div>
+        <div class="bar-line">Lipides : <span id="tL"></span><div class="bar-track"><div class="bar-fill" id="bL" style="background:#e85d00"></div></div></div>
+      </div>
+      <p style="color:var(--text3);font-size:.72rem;margin-top:10px">Valeurs moyennes pour 100 g (aliments cuits quand c'est précisé). Les marques varient : compte ±10-20 %. Les barres comparent à ta journée visée.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧬 Les macronutriments, en clair</div>
+      <p style="color:var(--text2);font-size:14px;line-height:1.6">Ce sont les 3 grandes familles qui apportent des calories : <strong>protéines, glucides, lipides</strong>. On y ajoute les <strong>fibres</strong> (peu de calories, mais très utiles). Aucune famille n'est « bonne » ou « mauvaise » : tout dépend de la <em>quantité</em>, de la <em>source</em> et de ton <em>objectif</em>.</p>
+      <table class="data-table" style="margin-top:12px">
+        <tr><th>Macro</th><th>Kcal / g</th><th>Ta cible</th></tr>
+        <tr><td>🥩 Protéines</td><td>4</td><td>~<span data-v="prot">—</span> g/j</td></tr>
+        <tr><td>🍚 Glucides</td><td>4</td><td>~200-230 g (max 290)</td></tr>
+        <tr><td>🥑 Lipides</td><td>9</td><td>60-70 g/j</td></tr>
+        <tr><td>🌾 Fibres</td><td>~2</td><td>25-30 g/j</td></tr>
+      </table>
+      <div class="alert alert-orange" style="margin-top:12px">Ce sont des <strong>ordres de grandeur</strong>, pas des seuils stricts. Être à 100 g ou 115 g de protéines n'a aucune importance : c'est la moyenne sur plusieurs semaines qui compte.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🥩 Protéines — la construction</div>
+      <div class="section-label">Ce qu'elles t'apportent</div>
+      <p style="color:var(--text2);font-size:14px;line-height:1.6">Elles servent à réparer et entretenir les muscles, la peau, les cheveux, les enzymes et les défenses immunitaires. Elles rassasient plus que les autres macros, et le corps dépense plus d'énergie à les digérer.</p>
+      <div class="section-label">Pourquoi c'est important pour toi</div>
+      <p style="color:var(--text2);font-size:14px;line-height:1.6">En perte de poids, un apport suffisant aide à <strong>perdre du gras en gardant le muscle</strong>. C'est la raison de ta cible d'environ <span data-v="prot">—</span> g (≈ <span data-v="ratio">—</span> g par kg).</p>
+      <div class="section-label">Où les trouver</div>
+      <table class="data-table">
+        <tr><th>Aliment</th><th>Prot. pour 100 g</th></tr>
+        <tr><td>Blanc de poulet (cuit)</td><td>~30 g</td></tr>
+        <tr><td>Thon au naturel</td><td>~25 g</td></tr>
+        <tr><td>Steak haché 5 % (cuit)</td><td>~26 g</td></tr>
+        <tr><td>Œufs</td><td>~13 g</td></tr>
+        <tr><td>Fromage blanc 0-3 %</td><td>~8-10 g</td></tr>
+        <tr><td>Lentilles (cuites)</td><td>~9 g</td></tr>
+        <tr><td>Flocons d'avoine (secs)</td><td>~13 g</td></tr>
+        <tr><td>Beurre de cacahuète</td><td>~25 g (mais très gras)</td></tr>
+      </table>
+      <div class="section-label">Nuances</div>
+      <div class="alert alert-green">✔ Animal ou végétal : les deux marchent. L'animal est plus « complet » et pratique ; le végétal ajoute des fibres, il faut juste varier.</div>
+      <div class="alert alert-orange" style="margin-top:8px">⚠ Plus n'est pas toujours mieux : au-delà de ~2 g/kg (≈ <span data-v="prot2g">—</span> g pour toi), le bénéfice supplémentaire est faible, et le surplus est simplement utilisé comme énergie. Chez une personne en bonne santé, ce n'est pas dangereux pour les reins, mais ça ne sert à rien de forcer.</div>
+      <div class="alert alert-orange" style="margin-top:8px">⚠ En OMAD, atteindre ~<span data-v="prot">—</span> g en un seul repas est possible mais volumineux. C'est faisable, sans que ce soit magique : le corps utilise ce qu'il peut, le reste passe en énergie.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🍚 Glucides — le carburant</div>
+      <div class="section-label">Ce qu'ils t'apportent</div>
+      <p style="color:var(--text2);font-size:14px;line-height:1.6">Ce sont la source d'énergie préférée du cerveau et des muscles à l'effort. Ils se transforment en glucose dans le sang, d'où la libération d'insuline.</p>
+      <div class="section-label">Pourquoi c'est important</div>
+      <p style="color:var(--text2);font-size:14px;line-height:1.6">Ils donnent l'énergie pour t'entraîner et fonctionner. Sans assez de glucides, beaucoup de gens sont fatigués ou moins performants à l'effort, même si ce n'est pas vrai pour tout le monde.</p>
+      <div class="section-label">Deux grandes familles</div>
+      <table class="data-table">
+        <tr><th>Type</th><th>Exemples</th><th>Effet</th></tr>
+        <tr><td>Complexes / riches en fibres</td><td>Flocons d'avoine, riz, patate douce, pâtes complètes, lentilles, pain complet</td><td>Énergie plus stable, plus rassasiant</td></tr>
+        <tr><td>Simples / sucres</td><td>Sucre, miel, bonbons, sodas, jus, viennoiseries, céréales sucrées</td><td>Pic de glycémie rapide, faim qui revient plus vite</td></tr>
+      </table>
+      <div class="section-label">Nuances</div>
+      <div class="alert alert-green">✔ Les glucides ne font pas grossir en eux-mêmes : c'est l'excès de calories au total qui compte. Un bol de flocons ou de la patate douce ont leur place dans ton plan.</div>
+      <div class="alert alert-orange" style="margin-top:8px">⚠ Les sucres ajoutés, eux, apportent des calories faciles à manger en grande quantité et peu de satiété. Pas interdits (voir ta règle du 80/20), mais à garder pour la fin du repas et en petites quantités.</div>
+      <div class="alert alert-orange" style="margin-top:8px">⚠ Le fruit entier n'est pas « du sucre » au même titre qu'un soda : il contient des fibres, de l'eau et des vitamines. Le jus, lui, se rapproche plus d'une boisson sucrée.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🥑 Lipides — les graisses</div>
+      <div class="section-label">Ce qu'ils t'apportent</div>
+      <p style="color:var(--text2);font-size:14px;line-height:1.6">Une énergie concentrée (9 kcal/g), des acides gras essentiels que le corps ne fabrique pas, et le transport des vitamines A, D, E, K. Ils entrent aussi dans la fabrication des hormones.</p>
+      <div class="section-label">Pourquoi c'est important</div>
+      <p style="color:var(--text2);font-size:14px;line-height:1.6">Descendre trop bas en gras peut perturber les hormones et l'absorption de certaines vitamines. Ta cible de 60-70 g est un bon milieu : ni trop peu, ni excessif.</p>
+      <div class="section-label">Les grandes familles</div>
+      <table class="data-table">
+        <tr><th>Type</th><th>Sources</th><th>Avis</th></tr>
+        <tr><td>Insaturés</td><td>Huile d'olive, avocat, noix, cacahuètes, poissons gras (saumon, sardines)</td><td><span class="badge-good">À privilégier</span></td></tr>
+        <tr><td>Saturés</td><td>Beurre, fromage, viande grasse, charcuterie, huile de palme</td><td><span class="badge-warn">Avec modération</span></td></tr>
+        <tr><td>Trans industriels</td><td>Certains produits ultra-transformés, fritures répétées</td><td><span class="badge-bad">À limiter</span></td></tr>
+      </table>
+      <div class="section-label">Nuances</div>
+      <div class="alert alert-green">✔ Le gras n'est pas l'ennemi. Les graisses saturées ne sont pas à bannir, simplement à ne pas faire dominer.</div>
+      <div class="alert alert-orange" style="margin-top:8px">⚠ Le piège, c'est la densité : 1 cuillère à soupe d'huile ≈ 120 kcal, 1 cuillère de beurre de cacahuète ≈ 90-100 kcal. Les lipides se « cachent » dans les sauces, fritures et pâtes à tartiner et font vite grimper le total (ex. : tacos XL).</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🌾 Fibres — le petit plus qu'on oublie</div>
+      <div class="section-label">Ce qu'elles t'apportent</div>
+      <p style="color:var(--text2);font-size:14px;line-height:1.6">Ce sont des glucides que l'on ne digère pas. Elles ralentissent l'absorption du sucre, augmentent la satiété, nourrissent le microbiote et facilitent le transit.</p>
+      <div class="section-label">Où les trouver</div>
+      <table class="data-table">
+        <tr><th>Source</th><th>Exemples</th></tr>
+        <tr><td>Céréales complètes</td><td>Flocons d'avoine, pain complet, riz complet</td></tr>
+        <tr><td>Légumineuses</td><td>Lentilles, pois chiches, haricots</td></tr>
+        <tr><td>Légumes et fruits</td><td>Brocoli, carottes, pommes, framboises</td></tr>
+        <tr><td>Oléagineux</td><td>Amandes, noix, graines de chia</td></tr>
+      </table>
+      <div class="section-label">Nuances</div>
+      <div class="alert alert-orange">⚠ Si tu as des gaz : augmente les fibres <strong>progressivement</strong> (quelques jours entre chaque palier) et bois assez d'eau. Un gros pic de fibres d'un coup, surtout avec des légumineuses, peut aggraver ballonnements et gaz. Cela ne veut pas dire qu'il faut les éviter, juste y aller doucement.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧩 Et ensuite ? Les micronutriments & le reste</div>
+      <p style="color:var(--text2);font-size:14px;line-height:1.6">Vitamines et minéraux ne donnent pas de calories mais sont indispensables. Le plus simple pour les couvrir : <strong>varier</strong> (légumes de couleurs différentes, poisson, fruits, produits laitiers). L'alcool apporte lui aussi des calories (7 kcal/g) sans rien d'utile côté nutriments.</p>
+      <div class="alert alert-green" style="margin-top:10px">Retiens ceci : <strong>protéines d'abord, glucides surtout complexes, lipides de bonne qualité, fibres à chaque repas</strong>. Le reste est du réglage fin, et le 80/20 te laisse la place pour le plaisir. 🎯</div>
+    </div>
+
+  </div>
+
+</div>
+
+
+<nav class="bnav" id="bnav">
+  <button class="bn" data-tab="journal"><span>📓</span>Journal</button>
+  <button class="bn" data-tab="profil"><span>👤</span>Profil</button>
+  <button class="bn" data-tab="calories"><span>🔥</span>Calories</button>
+  <button class="bn" data-tab="aliments"><span>🥩</span>Aliments</button>
+  <button class="bn" data-tab="macros"><span>🧬</span>Macros</button>
+  <button class="bn" id="bnMore"><span>☰</span>Plus</button>
+</nav>
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet">
+  <div class="grab"></div>
+  <h3>Plus de sections</h3>
+  <div class="sheet-grid">
+    <button data-tab="omad"><span>⏰</span>OMAD</button>
+    <button data-tab="recettes"><span>🍳</span>Recettes</button>
+    <button data-tab="corps"><span>💪</span>Corps</button>
+    <button data-tab="regles"><span>📋</span>Règles</button>
+    <button data-tab="desserts"><span>🍰</span>Desserts</button>
+    <button data-tab="8020"><span>⚖️</span>80/20</button>
+    <button data-tab="reglages"><span>⚙️</span>Réglages</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- SCROLL TOP -->
+<button class="scroll-top" id="scrollBtn" aria-label="Remonter en haut">↑</button>
+
+<script src="js/donnees.js"></script>
+<script src="js/livret.js"></script>
+<script src="js/journal.js"></script>
+<script src="js/recettes.js"></script>
+<script src="js/reglages.js"></script>
+<script src="js/demarrage.js"></script>
+</body>
+</html>

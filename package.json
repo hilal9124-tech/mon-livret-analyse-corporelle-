@@ -1,0 +1,11 @@
+{
+  "name": "mon-livret",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lancer": "python3 -m http.server 8080",
+    "version": "node outils/version.mjs",
+    "test": "node outils/version.mjs --verifie && node tests/parcours.mjs"
+  },
+  "devDependencies": { "playwright": "^1.63.0" }
+}

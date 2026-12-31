@@ -1,0 +1,6 @@
+node_modules/
+.DS_Store
+# Données personnelles : jamais dans le dépôt
+mon-livret-*.json
+profil*.json
+mon-profil*.json
