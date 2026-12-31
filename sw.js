@@ -1,5 +1,5 @@
 /* Mode hors connexion. VERSION et FICHIERS sont écrits par « node outils/version.mjs » : ne les modifie pas à la main. */
-const VERSION = '911209b2';
+const VERSION = '61561086';
 const FICHIERS = ["./","styles.css","manifest.webmanifest","js/demarrage.js","js/donnees.js","js/journal.js","js/livret.js","js/recettes.js","js/reglages.js","data/aliments.json","data/cibles.json","data/recettes.json","icones/icone-180.png","icones/icone-192.png","icones/icone-512.png","icones/icone-maskable-512.png"];
 const CACHE = 'mon-livret-' + VERSION;
 
